@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xam Data vs Təmiz Data Müqayisə Portalı — ADNSU</title>
+  <style>
+    :root {
+      --bg: #1E1B4B;
+      --card: #2B2663;
+      --border: #433D8B;
+      --emerald: #10B981;
+      --coral: #F43F5E;
+      --amber: #F59E0B;
+      --cyan: #06B6D4;
+      --text: #F8FAFC;
+      --muted: #CBD5E1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: radial-gradient(circle at top left, #2E296B 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 28px;
+    }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 12px var(--emerald); }
+    .dot.danger { background: var(--coral); box-shadow: 0 0 14px var(--coral); }
+    .dot.warn { background: var(--amber); box-shadow: 0 0 14px var(--amber); }
+    h1 { font-size: 21px; font-weight: 700; }
+    .sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .pill {
+      background: rgba(16,185,129,0.16); border: 1px solid var(--emerald); color: var(--emerald);
+      padding: 6px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+    }
+    .acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+    .act-btn {
+      background: var(--card); border: 1.5px solid var(--border); color: var(--text);
+      padding: 12px 14px; border-radius: 12px; cursor: pointer; text-align: left;
+    }
+    .act-btn.active { border-color: var(--emerald); background: rgba(16,185,129,0.16); }
+    .act-btn.active.crisis { border-color: var(--coral); background: rgba(244,63,94,0.18); }
+    .act-btn.active.warn { border-color: var(--amber); background: rgba(245,158,11,0.16); }
+    .act-tag { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--emerald); }
+    .act-btn.crisis .act-tag { color: var(--coral); }
+    .act-btn.warn .act-tag { color: var(--amber); }
+    .act-title { font-size: 14px; font-weight: 700; margin-top: 3px; }
+
+    .banner {
+      background: rgba(16,185,129,0.1); border-left: 4px solid var(--emerald);
+      padding: 12px 16px; border-radius: 8px; font-size: 13.5px; margin-bottom: 16px; line-height: 1.5;
+    }
+    .banner.crisis { background: rgba(244,63,94,0.13); border-left-color: var(--coral); }
+    .banner.warn { background: rgba(245,158,11,0.12); border-left-color: var(--amber); }
+
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 15px 18px; }
+    .kpi-lbl { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 28px; font-weight: 800; margin: 6px 0 4px; color: var(--emerald); }
+    .kpi-val.danger { color: var(--coral); }
+    .kpi-val.warn { color: var(--amber); }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+
+    .main-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+    .panel-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th { background: #17143A; color: var(--muted); padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    td { padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .bad { color: #FDA4AF; font-weight: 700; background: rgba(244,63,94,0.16); border-radius: 4px; padding: 2px 6px; }
+    .good { color: #6EE7B7; font-weight: 700; }
+
+    canvas { width: 100%; height: 190px; background: #17143A; border-radius: 10px; display: block; }
+    .log-box {
+      background: #131033; border: 1px solid var(--border); border-radius: 10px;
+      padding: 11px; font-family: 'Cascadia Code', Consolas, monospace; font-size: 12px;
+      line-height: 1.55; height: 145px; overflow-y: auto; margin-top: 12px;
+    }
+    .footer {
+      display: flex; justify-content: space-between; font-size: 12px; color: var(--muted);
+      border-top: 1px solid var(--border); padding-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <div id="dot" class="dot"></div>
+      <div>
+        <h1>Xam Data vs Təmiz Data Müqayisə Portalı</h1>
+        <div class="sub">Kredit və Risk Analitika Sistemi • 100,000 Sətirlik ETL Pipeline • "Zəhərli Data" Xilas Əməliyyatı</div>
+      </div>
+    </div>
+    <div style="display:flex; gap:10px;">
+      <span class="pill">ADNSU • Qrup 685.23</span>
+      <span class="pill">Yusif Qəmbərov</span>
+    </div>
+  </div>
+
+  <div class="acts">
+    <button class="act-btn crisis" id="b1" onclick="setAct(1)">
+      <div class="act-tag">Pərdə 1 • Problem</div>
+      <div class="act-title">Zəhərli Data (54% Dəqiqlik)</div>
+    </button>
+    <button class="act-btn warn" id="b2" onclick="setAct(2)">
+      <div class="act-tag">Pərdə 2 • Təmizləmə</div>
+      <div class="act-title">Dublikat, İmputasiya & IQR</div>
+    </button>
+    <button class="act-btn" id="b3" onclick="setAct(3)">
+      <div class="act-tag">Pərdə 3 • Transformasiya</div>
+      <div class="act-title">StandardScaler & One-Hot</div>
+    </button>
+    <button class="act-btn" id="b4" onclick="setAct(4)">
+      <div class="act-tag">Pərdə 4 • Yekun Nəticə</div>
+      <div class="act-title">AI Modeli: 91.4% Dəqiqlik</div>
+    </button>
+  </div>
+
+  <div id="banner" class="banner"></div>
+
+  <div class="kpis">
+    <div class="kpi">
+      <div class="kpi-lbl">AI Risk Modeli Dəqiqliyi</div>
+      <div class="kpi-val" id="kAcc">91.4%</div>
+      <div class="kpi-sub" id="kAccSub">54.0%-dən +37.4% artım</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Boş Xanalar (NaN)</div>
+      <div class="kpi-val" id="kNan">0.0%</div>
+      <div class="kpi-sub" id="kNanSub">Median imputasiya tətbiq edildi</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Dublikat & Anomaliya</div>
+      <div class="kpi-val" id="kAnom">0</div>
+      <div class="kpi-sub" id="kAnomSub">4,200 dublikat + IQR təmizləndi</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Data Keyfiyyət İndeksi</div>
+      <div class="kpi-val" id="kQual">99.6%</div>
+      <div class="kpi-sub" id="kQualSub">İstehsalat üçün tam hazırdır</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="panel">
+      <div class="panel-title">
+        <span>Dataset Nümunəsi (Kredit Müraciətləri)</span>
+        <span style="font-size:12px; color:var(--muted)" id="tblTag">95,800 unikal sətir</span>
+      </div>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Yaş</th><th>Aylıq Gəlir (AZN)</th><th>Region</th><th>Status / Qeyd</th></tr>
+        </thead>
+        <tbody id="tblBody"></tbody>
+      </table>
+      <div class="log-box" id="logBox"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <span>Gəlir Paylanması Histoqramı (Before / After)</span>
+        <span style="font-size:12px; color:var(--emerald)" id="chartLbl">Normal Paylanma</span>
+      </div>
+      <canvas id="histCanvas" width="520" height="210"></canvas>
+      <div style="margin-top:14px; font-size:13px; color:var(--muted); line-height:1.6;" id="techNote"></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Azərbaycan Dövlət Neft və Sənaye Universiteti (ADNSU) • Fənn: Böyük Verilənlərin Emalı Texnologiyaları</span>
+    <span>Müəllim: Şirinova Məhbubə • Tələbə: Yusif Qəmbərov (685.23)</span>
+  </div>
+
+  <script>
+    const DATA = {
+      1: {
+        bannerCls: "banner crisis",
+        banner: "<b>Pərdə 1 — 'Zəhərli Data' Böhranı:</b> 100,000 sətirlik kredit bazasında 18% boş xana (<code>NaN</code>), 4,200 dublikat, <code>yaş=999</code> və <code>gəlir=-5000</code> anomaliyaları AI risk modelini <b>54.0% dəqiqliyə</b> salıb!",
+        dot: "dot danger",
+        acc: "54.0%", accCls: "kpi-val danger", accSub: "Təsadüfi təxminə yaxın — İFLAS!",
+        nan: "18.0%", nanCls: "kpi-val danger", nanSub: "18,000+ boş xana mövcuddur",
+        anom: "6,970", anomCls: "kpi-val danger", anomSub: "Dublikat + Yaş=999 + Gəlir=-5000",
+        qual: "41.2%", qualCls: "kpi-val danger", qualSub: "Model təlimi üçün yararsızdır",
+        tblTag: "100,000 xam sətir (Xətalı)",
+        rows: [
+          ["#10421", "<span class='bad'>999</span>", "1,850", "Bakı", "<span class='bad'>Absurd Yaş</span>"],
+          ["#10422", "34", "<span class='bad'>-5,000</span>", "Gəncə", "<span class='bad'>Mənfi Gəlir</span>"],
+          ["#10423", "<span class='bad'>NaN</span>", "<span class='bad'>NaN</span>", "Bakı", "<span class='bad'>Boş Xana</span>"],
+          ["#10423", "<span class='bad'>NaN</span>", "<span class='bad'>NaN</span>", "Bakı", "<span class='bad'>Dublikat!</span>"],
+          ["#10425", "29", "1,420", "Sumqayıt", "<span class='good'>Normal</span>"]
+        ],
+        hist: [4, 2, 1, 2, 18, 45, 78, 92, 60, 30, 12, 8],
+        histCol: "#F43F5E",
+        chartLbl: "Təhrif olunmuş (-5000 & Outlier)",
+        note: "<b>Diaqnoz:</b> 'Garbage In, Garbage Out' prinsipi. Çirkli data üzərində qurulan kredit skoring modeli etibarlı müştərilərə imtina, riskli müştərilərə isə kredit verir.",
+        logs: [
+          "<span style='color:#FDA4AF'>[AUDIT] 100,000 sətir yoxlanıldı: 18.0% NaN aşkarlandı</span>",
+          "<span style='color:#FDA4AF'>[ANOMALİYA] 1,450 sətirdə Yaş=999 | 1,320 sətirdə Gəlir=-5000</span>",
+          "<span style='color:#FCD34D'>[DUBLİKAT] 4,200 təkrarlanan müştəri ID-si tapıldı</span>",
+          "<span style='color:#FDA4AF'>[MODEL] RandomForest/XGBoost Accuracy = 54.0% (RƏDD EDİLDİ)</span>"
+        ]
+      },
+      2: {
+        bannerCls: "banner warn",
+        banner: "<b>Pərdə 2 — Python ETL Təmizləmə Əməliyyatı:</b> Dublikatlar silinir (95,800 unikal sətir), boş dəyərlər <b>Median İmputasiya</b> ilə doldurulur, kənarlaşmalar <b>IQR</b> metodu ilə tənzimlənir.",
+        dot: "dot warn",
+        acc: "83.5%", accCls: "kpi-val warn", accSub: "+29.5% artım (təmizləmədən sonra)",
+        nan: "0.0%", nanCls: "kpi-val", nanSub: "Yaş median=36.3 | Gəlir median=1849.7",
+        anom: "0", anomCls: "kpi-val", anomSub: "3,499 IQR kənarlaşma tənzimləndi",
+        qual: "94.5%", qualCls: "kpi-val warn", qualSub: "Miqyaslama mərhələsinə hazırdır",
+        tblTag: "95,800 unikal sətir (Təmizlənmiş)",
+        rows: [
+          ["#10421", "<span class='good'>36.3</span>", "1,850", "Bakı", "<span class='good'>Median Bərpa</span>"],
+          ["#10422", "34.0", "<span class='good'>1,849.7</span>", "Gəncə", "<span class='good'>Median Bərpa</span>"],
+          ["#10423", "<span class='good'>36.3</span>", "<span class='good'>1,849.7</span>", "Bakı", "<span class='good'>İmputasiya</span>"],
+          ["#10424", "41.0", "3,200", "Bakı", "<span class='good'>IQR Normal</span>"],
+          ["#10425", "29.0", "1,420", "Sumqayıt", "<span class='good'>Təmiz</span>"]
+        ],
+        hist: [2, 8, 22, 52, 85, 96, 82, 48, 20, 7, 2, 1],
+        histCol: "#F59E0B",
+        chartLbl: "IQR Təmizlənmiş Paylanma",
+        note: "<b>Tətbiq olunan metod:</b> Q1 - 1.5×IQR və Q3 + 1.5×IQR sərhədləri ilə ekstremal kənarlaşmalar məhdudlaşdırıldı, median isə mərkəzi meyli qorudu.",
+        logs: [
+          "<span style='color:#6EE7B7'>[ETL-1] drop_duplicates() -> 4,200 dublikat silindi</span>",
+          "<span style='color:#6EE7B7'>[ETL-2] SimpleImputer(strategy='median') -> 0.0% NaN</span>",
+          "<span style='color:#FCD34D'>[ETL-3] IQR Capping: [480 AZN, 3,520 AZN] aralığı tətbiq edildi</span>",
+          "<span style='color:#6EE7B7'>[MODEL] Təmizlənmiş data ilə Accuracy = 83.5%</span>"
+        ]
+      },
+      3: {
+        bannerCls: "banner",
+        banner: "<b>Pərdə 3 — Transformasiya və Miqyaslama:</b> Fərqli ölçü vahidlərində olan sütunlar <code>StandardScaler (μ=0, σ=1)</code> və <code>One-Hot Encoding</code> ilə riyazi standart formata salınır.",
+        dot: "dot",
+        acc: "89.8%", accCls: "kpi-val", accSub: "Feature Engineering tamamlandı",
+        nan: "0.0%", nanCls: "kpi-val", nanSub: "Bütün vektorlar tam ədədi formatda",
+        anom: "0", anomCls: "kpi-val", anomSub: "z = (x - μ) / σ tətbiq edildi",
+        qual: "99.2%", qualCls: "kpi-val", qualSub: "Gradient Descent sürətləndi",
+        tblTag: "StandardScaler + One-Hot Matrisi",
+        rows: [
+          ["#10421", "0.03", "0.00", "[1, 0, 0]", "<span class='good'>Scaled</span>"],
+          ["#10422", "-0.25", "-0.01", "[0, 1, 0]", "<span class='good'>Scaled</span>"],
+          ["#10423", "0.03", "0.00", "[1, 0, 0]", "<span class='good'>Scaled</span>"],
+          ["#10424", "0.52", "1.48", "[1, 0, 0]", "<span class='good'>Scaled</span>"],
+          ["#10425", "-0.81", "-0.69", "[0, 0, 1]", "<span class='good'>Scaled</span>"]
+        ],
+        hist: [1, 5, 16, 44, 82, 98, 97, 80, 42, 15, 4, 1],
+        histCol: "#06B6D4",
+        chartLbl: "StandardScaler (μ=0.0, σ=1.0)",
+        note: "<b>Niyə vacibdir?</b> Gəlir (1,850) və Yaş (36) fərqli miqyasda olduğu üçün StandardScaler olmadan ML alqoritmləri gəlirə süni üstünlük verirdi.",
+        logs: [
+          "<span style='color:#38BDF8'>[SCALE] StandardScaler: Yaş (μ=0.0, σ=1.0), Gəlir (μ=0.0, σ=1.0)</span>",
+          "<span style='color:#38BDF8'>[ENCODE] OneHotEncoder: Region_Baki, Region_Gence, Region_Sumqayit</span>",
+          "<span style='color:#6EE7B7'>[PIPELINE] Scikit-Learn ColumnTransformer uğurla icra olundu</span>"
+        ]
+      },
+      4: {
+        bannerCls: "banner",
+        banner: "<b>Pərdə 4 — Yekun Xilas Əməliyyatı:</b> Eyni AI risk modeli üzərində aparılan sınaq göstərir ki, Data Preprocessing sayəsində dəqiqlik <b>54.0%-dən 91.4%-ə</b> yüksəldi!",
+        dot: "dot",
+        acc: "91.4%", accCls: "kpi-val", accSub: "54.0% -> 91.4% (+37.4% sıçrayış)",
+        nan: "0.0%", nanCls: "kpi-val", nanSub: "100% tamlıq (Completeness)",
+        anom: "0", anomCls: "kpi-val", anomSub: "Yanlış qərarlar 68.5% azaldı",
+        qual: "99.6%", qualCls: "kpi-val", qualSub: "Kredit Risk Sistemi tam stabildir",
+        tblTag: "İstehsalat Modeli: 91.4% Dəqiqlik",
+        rows: [
+          ["#10421", "0.03", "0.00", "Aşağı Risk (94%)", "<span class='good'>Təsdiqləndi</span>"],
+          ["#10422", "-0.25", "-0.01", "Orta Risk (88%)", "<span class='good'>Nəzarət</span>"],
+          ["#10424", "0.52", "1.48", "Aşağı Risk (97%)", "<span class='good'>Təsdiqləndi</span>"],
+          ["#10425", "-0.81", "-0.69", "Yüksək Risk (91%)", "<span class='good'>Dəqiq Proqnoz</span>"],
+          ["#10426", "0.18", "0.64", "Aşağı Risk (95%)", "<span class='good'>Təsdiqləndi</span>"]
+        ],
+        hist: [1, 6, 18, 46, 84, 99, 98, 82, 44, 16, 5, 1],
+        histCol: "#10B981",
+        chartLbl: "Final Model: 91.4% Dəqiqlik",
+        note: "<b>Yekun Nəticə:</b> Alqoritmi dəyişmədən, yalnız məlumatı düzgün təmizləməklə AI modelinin dəqiqliyi 37.4 faiz bəndi artırıldı.",
+        logs: [
+          "<span style='color:#6EE7B7'>[SUCCESS] Model Accuracy: 54.0% -> 91.4% (+37.4% artım)</span>",
+          "<span style='color:#6EE7B7'>[KPI] False Positive kredit rədləri 68.5% azaldı</span>",
+          "<span style='color:#38BDF8'>[PORTAL] Xam Data vs Təmiz Data Müqayisəsi tamamlandı</span>"
+        ]
+      }
+    };
+
+    function drawHist(vals, color) {
+      const c = document.getElementById("histCanvas");
+      const ctx = c.getContext("2d");
+      const w = c.width, h = c.height;
+      ctx.clearRect(0, 0, w, h);
+      const maxV = 105;
+      const bw = (w - 40) / vals.length;
+      vals.forEach((v, i) => {
+        const bh = (v / maxV) * (h - 36);
+        const x = 20 + i * bw + 3;
+        const y = h - 18 - bh;
+        ctx.fillStyle = color;
+        ctx.fillRect(x, y, bw - 6, bh);
+      });
+    }
+
+    function setAct(n) {
+      const d = DATA[n] || DATA[4];
+      [1,2,3,4].forEach(i => document.getElementById("b"+i).classList.toggle("active", i === n));
+      const bn = document.getElementById("banner"); bn.className = d.bannerCls; bn.innerHTML = d.banner;
+      document.getElementById("dot").className = d.dot;
+
+      const setK = (id, val, cls, subId, sub) => {
+        const el = document.getElementById(id); el.textContent = val; el.className = cls;
+        document.getElementById(subId).textContent = sub;
+      };
+      setK("kAcc", d.acc, d.accCls, "kAccSub", d.accSub);
+      setK("kNan", d.nan, d.nanCls, "kNanSub", d.nanSub);
+      setK("kAnom", d.anom, d.anomCls, "kAnomSub", d.anomSub);
+      setK("kQual", d.qual, d.qualCls, "kQualSub", d.qualSub);
+
+      document.getElementById("tblTag").textContent = d.tblTag;
+      document.getElementById("tblBody").innerHTML = d.rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("");
+      document.getElementById("logBox").innerHTML = d.logs.map(l => `<div>${l}</div>`).join("");
+      document.getElementById("chartLbl").textContent = d.chartLbl;
+      document.getElementById("techNote").innerHTML = d.note;
+      drawHist(d.hist, d.histCol);
+    }
+
+    const p = new URLSearchParams(window.location.search);
+    setAct(parseInt(p.get("act") || "4", 10));
+  </script>
+</body>
+</html>
